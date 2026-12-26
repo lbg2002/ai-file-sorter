@@ -1,7 +1,7 @@
 name: Test software updates
 on:
   push:
-    branches: [feature/one-click-software-update]
+    branches: [main, feature/one-click-software-update]
 permissions:
   contents: read
 jobs:

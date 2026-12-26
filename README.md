@@ -16,6 +16,13 @@
 
 </div>
 
+## 两个桌面版本
+
+- **FileSort Guard** 使用 `app/` 下的 Qt 工程，支持本地模型，沿用下方的构建说明和 `vX.Y.Z` 或 `vX.Y.Z+guard.N` 发布标签。
+- **[FileSort Lite](README-Lite.md)** 使用 `src-tauri/`、`web/` 和 `scripts/`，通过远程 API 或规则整理文件。使用独立的 `lite-vX.Y.Z` 更新通道和 [Lite 构建流程](.github/workflows/build-lite.yml)。
+
+两个版本只检查各自渠道的正式安装包。
+
 > **社区 Fork，非上游官方安装包。** 本仓库基于 [hyperfield/ai-file-sorter](https://github.com/hyperfield/ai-file-sorter) 二次开发，专注文件移动前的可检查性与安全性。**本仓库目前没有正式的 GitHub Release 安装包**，公开可下载的 Linux 构建在 GitHub Actions → Artifacts，通常需要登录 GitHub，且构建产物可能过期。其他系统请按源码说明自行构建并测试。
 
 ## ✨ 它能做什么？

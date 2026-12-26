@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 APP = 'FileSort Guard'
 PACKAGE = 'aifilesorter'
 REPO = 'lbg2002/ai-file-sorter'
-API = 'https://api.github.com/repos/' + REPO + '/releases/latest'
+API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=100'
 
 
 class UpdateError(Exception):
@@ -41,19 +41,36 @@ def target(version, arch):
 
 
 def latest():
+    limit = 8 * 1024 * 1024
     req = Request(API, headers={'Accept': 'application/vnd.github+json', 'User-Agent': PACKAGE + '-update'})
     try:
         with urlopen(req, timeout=12) as response:
             if response.geturl() != API:
                 raise UpdateError('更新来源已变化。')
-            raw = response.read(524289)
+            raw = response.read(limit + 1)
     except HTTPError as error:
         if error.code == 404:
             return None
         raise
-    if len(raw) > 524288:
+    if len(raw) > limit:
         raise UpdateError('版本信息过大。')
-    return json.loads(raw)
+    return select_guard_release(json.loads(raw))
+
+
+def select_guard_release(releases):
+    # Lite and Guard share one repository. Never let a Lite release or a
+    # prerelease mask the newest compatible Guard version.
+    if not isinstance(releases, list):
+        raise UpdateError("无法读取版本列表。")
+    candidates = []
+    for item in releases:
+        if not isinstance(item, dict) or item.get("draft") is not False or item.get("prerelease") is not False:
+            continue
+        tag = item.get("tag_name")
+        match = re.fullmatch(r"v?(\d{1,5})\.(\d{1,5})\.(\d{1,5})(?:\+guard\.(\d{1,6}))?", tag, re.ASCII) if isinstance(tag, str) else None
+        if match:
+            candidates.append((tuple(int(x) if x is not None else -1 for x in match.groups()), item))
+    return max(candidates, key=lambda pair: pair[0])[1] if candidates else None
 
 
 def offer(data, current, arch):

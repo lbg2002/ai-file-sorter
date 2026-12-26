@@ -198,3 +198,12 @@ api-key-encryption/
 
 #Ignore vscode AI rules
 .github/instructions/codacy.instructions.md
+
+# FileSort Lite (Rust / Tauri)
+/src-tauri/target/
+/src-tauri/gen/
+/dist/
+.DS_Store
+*.log
+.idea/
+.vscode/

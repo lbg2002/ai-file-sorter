@@ -24,6 +24,14 @@ class StableReleaseTests(unittest.TestCase):
         self.data = dict(draft=False, prerelease=False, tag_name='v4.0.0', body='## 变化\n- **中文**',
                          id=1, assets=[self.asset])
 
+    def test_separate_lite_and_qt_channels(self):
+        lite = dict(self.data, tag_name="lite-v99.0.0")
+        preview = dict(self.data, tag_name="v5.0.0", prerelease=True)
+        newer = dict(self.data, tag_name="v4.0.0+guard.10")
+        older = dict(self.data, tag_name="v4.0.0+guard.9")
+        self.assertIsNone(u.select_guard_release([lite, preview]))
+        self.assertIs(u.select_guard_release([lite, preview, older, newer, self.data]), newer)
+
     def test_notes_and_consent(self):
         item = u.offer(self.data, '3.0.0', 'amd64')
         self.assertIn('中文', item['notes'])
