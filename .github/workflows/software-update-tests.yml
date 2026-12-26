@@ -1,0 +1,21 @@
+name: Test software updates
+on:
+  push:
+    branches: [feature/one-click-software-update]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise release decisions and real DEB checks
+        run: python3 tests/test_software_update.py
+      - name: Compile the Qt updater and check packaging
+        run: |
+          sudo apt-get update && sudo apt-get install -y qt6-base-dev
+          bash -n app/scripts/package_deb.sh
+          printf '#include "SoftwareUpdate.hpp"\n' | g++ -Iapp/include -std=c++17 -fPIC $(pkg-config --cflags Qt6Widgets) -fsyntax-only -x c++ -

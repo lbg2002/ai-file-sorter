@@ -320,6 +320,7 @@ python3 "$SCRIPT_DIR/gen_run_wrapper.py" \
 chmod 0755 "$PKG_ROOT/usr/bin/run_aifilesorter.sh"
 ln -sf run_aifilesorter.sh "$PKG_ROOT/usr/bin/aifilesorter"
 
+install -m 0644 "$SCRIPT_DIR/software_update.py" "$PKG_ROOT/opt/aifilesorter/software_update.py"
 CONTROL_FILE="$PKG_ROOT/DEBIAN/control"
 cat > "$CONTROL_FILE" <<EOF
 Package: aifilesorter
@@ -329,7 +330,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: AI File Sorter Team <support@example.com>
 Installed-Size: 0
-Depends: ${PACKAGE_DEPENDS_STR}
+Depends: ${PACKAGE_DEPENDS_STR}, python3, pkexec | policykit-1, libnotify-bin, ca-certificates
 Description: AI File Sorter desktop application
  ${DESCRIPTION_TEXT}
 EOF

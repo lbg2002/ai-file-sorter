@@ -1,4 +1,9 @@
 #include "MainAppUiBuilder.hpp"
+#ifdef Q_OS_LINUX
+#include "SoftwareUpdate.hpp"
+#include "UpdaterBuildConfig.hpp"
+#include <QFileInfo>
+#endif
 
 #include "AppTheme.hpp"
 #include "CategoryLanguageSupport.hpp"
@@ -985,6 +990,17 @@ void MainAppUiBuilder::build_help_menu(MainApp& app) {
     app.about_action->setMenuRole(QAction::NoRole);
     QObject::connect(app.about_action, &QAction::triggered, &app, &MainApp::on_about_activate);
 
+#ifdef Q_OS_LINUX
+    const QString helper = QStringLiteral("/opt/aifilesorter/software_update.py");
+    if (UpdaterBuildConfig::update_checks_enabled() && QFileInfo::exists(helper)) {
+        auto *action = app.help_menu->addAction(QObject::tr("检查更新…"));
+        QObject::connect(action, &QAction::triggered, &app, [&app, helper] {
+            SoftwareUpdate::check(&app, helper, [&app] {
+                return app.analysis_in_progress_ || app.external_analysis_lock_active_;
+            });
+        });
+    }
+#endif
     app.quick_start_action = app.help_menu->addAction(icon_for(app, "help-contents", QStyle::SP_DialogHelpButton), QString());
     app.quick_start_action->setMenuRole(QAction::NoRole);
     QObject::connect(app.quick_start_action, &QAction::triggered, &app, [&app]() {
