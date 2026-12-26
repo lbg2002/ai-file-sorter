@@ -145,4 +145,13 @@ path | contains | download -> 下载资料</pre>
 </div>
 <div class="overlay" id="busy-overlay" hidden><section class="dialog busy-dialog"><header class="dialog-title"><strong>正在分析所选文件夹</strong></header><div class="busy-content"><div class="spinner"></div><strong id="busy-stage">扫描文件</strong><p>整批生成分类建议。实际移动前会打开独立审核窗口。</p></div></section></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="update-dialog" aria-labelledby="update-title">
+ <h3 id="update-title"></h3>
+ <div id="update-notes"></div>
+ <form method="dialog" id="update-actions">
+  <p>确认后自动下载并校验安装包。安装可能关闭应用，请先保存工作。</p>
+  <button value="later" id="update-later">稍后再说</button>
+  <button value="install" class="primary">立即更新</button>
+ </form>
+</dialog>
 </body></html>

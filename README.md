@@ -51,3 +51,15 @@ Windows 需要 Rust stable、MSVC C++ Build Tools、WebView2；CI 使用 Node 22
 **测试建议**：临时目录 → 文件/目录勾选 → 规则/AI 规划 → 编辑子类与文件名 → 预演 → 执行 → 退出重启 → 撤销 → 故意制造冲突检测。
 
 本项目沿用 [AGPL-3.0](LICENSE)。感谢原作者 [hyperfield/ai-file-sorter](https://github.com/hyperfield/ai-file-sorter)。
+
+### Lite 测试分支的更新通道
+
+在「帮助 → 检查更新」查看正式版及发布说明。点击「立即更新」会重新核对版本和 GitHub 资产摘要，下载并验证大小与 SHA-256，然后安装。Windows 启动 NSIS 静默安装并退出，Linux DEB 使用系统授权，AppImage 原子替换后需重启。
+
+发布时请同步 Cargo.toml 和 tauri.conf.json 版本。使用独立标签 `lite-vX.Y.Z`，例如 `lite-v0.3.0`，在 GitHub 正式 Release 正文写本次变化。将现有工作流产物按下列格式重命名上传，确保资产 API 返回 sha256 digest。示例为 x86_64，ARM64 使用 arm64 替换 amd64。
+
+- Windows NSIS 安装包 `filesort-lite_0.3.0_amd64.exe`
+- Linux DEB `filesort-lite_0.3.0_amd64.deb`（包名 filesort-lite）
+- Linux AppImage `filesort-lite_0.3.0_amd64.AppImage`
+
+仅扫描本仓库最近 100 条发布记录，忽略草稿、预发布和其他客户端。GitHub 摘要用于校验完整性，不能代替独立代码签名。

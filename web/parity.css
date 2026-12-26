@@ -416,3 +416,10 @@ input[type=checkbox],input[type=radio]{width:15px;height:15px;vertical-align:mid
  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238394a9' stroke-width='1.7'%3E%3Cpath d='M6 2.7h8l4 4v14.6H6a2 2 0 0 1-2-2V4.7a2 2 0 0 1 2-2Z'/%3E%3Cpath d='M14 3v5h5M8 13h7M8 17h6'/%3E%3C/svg%3E")}
 .type-icon.folder{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d89a35' stroke-width='1.7'%3E%3Cpath d='M2.5 7a2 2 0 0 1 2-2h5l2.3 2H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2Z' fill='%23f8e9c7'/%3E%3C/svg%3E")}
 #review-table tbody tr[hidden]{display:none}
+
+#update-dialog{margin:auto;width:min(480px,85vw);padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text)}
+#update-dialog::backdrop{background:rgba(10,20,40,.45)}
+#update-title{margin:0 0 14px}
+#update-notes{max-height:45vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.65;user-select:text}
+#update-actions{text-align:right}
+#update-actions p{text-align:left;margin:18px 0;font-size:12px}

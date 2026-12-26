@@ -611,8 +611,10 @@ fn file_preview(folder:String,name:String)->Res<FilePeek>{
   truncated:false})
 }
 
+mod updates;
 fn main(){
  tauri::Builder::default().invoke_handler(tauri::generate_handler![
+  updates::check_update,updates::install_update,
   load_settings,save_settings,pick_folder,scan_folder,browse_directory,home_directory,favorite_locations,file_preview,preview_plan,plan_by_rules,analyze_folder,fetch_models,apply_plan,list_history,undo_history
  ]).run(tauri::generate_context!()).expect("FileSort Lite could not start");
 }

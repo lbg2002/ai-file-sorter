@@ -226,13 +226,47 @@ async function undo(){
  let r=await task("正在逆序恢复文件",()=>inv("undo_history",{id:h.id}));
  if(r){toast("恢复 "+r.restored+" 项，异常 "+r.errors.length+" 项");if(r.errors.length)toast(r.errors.join("；"),true);await history(false);await navigate(S.path)}
 }
+async function checkUpdate(){
+ if(S.busy)return;
+ S.busy=true;
+ const dialog=$("update-dialog"),title=$("update-title"),notes=$("update-notes"),actions=$("update-actions");
+ dialog.oncancel=e=>{if(actions.hidden)e.preventDefault()};
+ title.textContent="正在检查 FileSort Lite 正式版…";
+ notes.textContent="";
+ actions.hidden=true;
+ dialog.showModal();
+ try{
+  const offer=await inv("check_update");
+  if(!offer){status("暂无更新的 Lite 正式版");toast("暂无更新的 Lite 正式版");return}
+  title.textContent="FileSort Lite   v"+offer.current+" → v"+offer.version;
+  notes.textContent=offer.notes||"本次发布未提供更新说明。";
+  actions.hidden=false;
+  dialog.returnValue="";
+  $("update-later").focus();
+  await new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));
+  if(dialog.returnValue!=="install"){status("已暂缓更新");return}
+  actions.hidden=true;
+  title.textContent="正在下载、校验并安装更新…";
+  notes.textContent="如系统请求授权，请核对后允许安装。";
+  dialog.showModal();
+  await inv("install_update",{version:offer.version,digest:offer.digest});
+  status("更新已安装，重启应用后生效");
+  toast("更新已安装，重启应用后生效");
+ }catch(e){
+  status("更新失败："+e);
+  toast("更新失败："+e,true);
+ }finally{
+  dialog.close();
+  S.busy=false;
+ }
+}
 function menuItems(){
  return{
  file:[["打开目录",async()=>{let p=await inv("pick_folder");if(p)await navigate(p)}],["刷新目录",()=>navigate(S.path)],["继续上次审核",restoreDraft]],
  edit:[["审核分类结果",()=>S.scan?review(true):toast("尚无方案")],["撤销上次整理",()=>history()],["查看分类历史",()=>history()]],
  view:[["显示/隐藏文件资源管理器",()=>{let x=$("explorer");x.hidden=!x.hidden;$("explorer-grip").hidden=x.hidden}],["原始文件列表",()=>{S.view="folder";folderRows()}],["分类结果列表",()=>{if(S.scan){S.view="results";folderRows()}}]],
  settings:[["选择远程 API…",()=>openSettings("api")],["编辑 AI 提示词…",()=>openSettings("prompt")],["管理分类规则…",()=>openSettings("rules")],["管理白名单…",()=>openSettings("whitelists")],["界面外观…",()=>openSettings("appearance")]],
- help:[["关于",()=>alert("FileSort Lite · 原版交互复刻测试分支\nRust 后端 + Tauri 界面\nAPI-only，无本地模型下载")]]
+ help:[["检查更新…",checkUpdate],["关于",()=>alert("FileSort Lite · 原版交互复刻测试分支\nRust 后端 + Tauri 界面\nAPI-only，无本地模型下载")]]
  };
 }
 function startEvents(){
@@ -244,6 +278,7 @@ function startEvents(){
  });
  document.addEventListener("click",e=>{if(!e.target.closest(".app-menu"))$("menu-popup").hidden=true});
  document.addEventListener("keydown",async e=>{
+  if($("update-dialog").open||S.busy)return;
   if(e.key==="Escape"){
     const dialogs=["peek","preview","bulk","settings","history","review"];
     for(const d of dialogs){if(!$(d+"-overlay").hidden){modal(d,false);break;}}
